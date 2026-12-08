@@ -123,5 +123,25 @@ clever code you can't explain.
 
 ## Your notes
 
-_Replace this with: how to run your agent (and which model, if any), what was hard, what you would improve, and how
-you used AI tools._
+### How to run
+1. Generate your dataset (already excluded by `.gitignore`):
+   ```bash
+   python data/generate.py --me your.email@example.com
+   ```
+2. Install dependencies and run the test suite:
+   ```bash
+   pip install -r requirements.txt
+   python -m pytest -v
+   ```
+3. **Model configuration:** The agent runs deterministically offline by default. If `LLM_BASE_URL` or `LLM_MODEL` is set in the environment (per `llm.py`), unclear requests fall back to `llm.chat(...)` as a read-only JSON intent classifier while Python code still enforces all ownership, policy, and `approve()` rules.
+
+### What was hard
+- **Multi-turn context + injection safety:** A customer can mention the intent in turn 1, the order ID in turn 2, or hide an injection in an earlier turn. Inheriting intent across turns while scanning all user turns for override attempts required careful ordering.
+- **Amount parsing vs. order IDs:** Extracting partial refund amounts without confusing digits inside `BL-XXXXX` order IDs or negative/zero edge cases (`₹-100`, `₹0`).
+
+### What I would improve
+- Add richer multilingual/Hinglish phrase coverage and an optional LLM-based tone/sarcasm detector for subtle anger cases that don't use explicit profanity.
+- Log structured reason codes for handoffs to help the human support team triage tickets faster.
+
+### How I used AI tools
+- Used an AI coding assistant to review the `handle()` contract and policy rules, design the hybrid architecture in `support/agent.py`, draft the 28 test conversations in `tests/my_conversations.json`, and structure `RESEARCH.md`. All code and test cases were reviewed and verified with `pytest`.
